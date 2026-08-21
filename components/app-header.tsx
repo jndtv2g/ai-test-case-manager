@@ -4,11 +4,10 @@ import { Button } from "@/components/ui/button";
 
 type AppHeaderProps = {
   name: string;
-  email: string;
   role: "ADMIN" | "MEMBER";
 };
 
-export function AppHeader({ name, email, role }: AppHeaderProps) {
+export function AppHeader({ name, role }: AppHeaderProps) {
   return (
     <header className="border-b">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-4 px-4">
@@ -24,7 +23,6 @@ export function AppHeader({ name, email, role }: AppHeaderProps) {
           <span className="text-muted-foreground hidden sm:inline">
             {name} ({role.toLowerCase()})
           </span>
-          <span className="sr-only">{email}</span>
           <form action={logoutAction}>
             <Button type="submit" variant="outline" size="sm">
               Sign out

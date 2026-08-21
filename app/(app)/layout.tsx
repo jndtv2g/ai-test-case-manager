@@ -12,7 +12,6 @@ export default async function AppLayout({
     <div className="min-h-screen">
       <AppHeader
         name={session.user.name ?? "User"}
-        email={session.user.email ?? ""}
         role={session.user.role}
       />
       <div className="mx-auto max-w-5xl px-4 py-8">{children}</div>

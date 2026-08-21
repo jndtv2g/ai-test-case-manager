@@ -26,6 +26,7 @@ export async function createInviteAction(
   try {
     const invite = await createInvite(parsed.data.email, session.user.id);
     const origin = process.env.AUTH_URL ?? "http://localhost:3000";
+    revalidatePath("/invites");
     return {
       inviteUrl: inviteUrl(invite.token, origin),
     };
