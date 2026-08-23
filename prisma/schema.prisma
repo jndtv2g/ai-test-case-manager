@@ -1,5 +1,5 @@
-// User and Invite are the Milestone 2 models.
-// Project / TestCase / TestStep are added later.
+// User / Invite: app accounts.
+// Project / ProjectMember: workspace tenancy. TestCase / TestStep come later.
 
 generator client {
   provider = "prisma-client"
@@ -15,15 +15,22 @@ enum Role {
   MEMBER
 }
 
+enum ProjectMemberRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
+  id           String          @id @default(cuid())
+  email        String          @unique
   name         String
   passwordHash String
-  role         Role     @default(MEMBER)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  role         Role            @default(MEMBER)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
   invites      Invite[]
+  memberships  ProjectMember[]
 }
 
 model Invite {
@@ -37,4 +44,27 @@ model Invite {
   createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
 
   @@index([email])
+}
+
+model Project {
+  id          String          @id @default(cuid())
+  name        String
+  key         String          @unique
+  description String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  members     ProjectMember[]
+}
+
+model ProjectMember {
+  id        String             @id @default(cuid())
+  role      ProjectMemberRole  @default(VIEWER)
+  createdAt DateTime           @default(now())
+  projectId String
+  userId    String
+  project   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
 }

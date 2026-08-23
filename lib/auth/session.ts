@@ -1,5 +1,6 @@
 import { auth } from "@/auth";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getProjectForMember } from "@/lib/services/projects";
 
 export async function requireSession() {
   const session = await auth();
@@ -15,4 +16,13 @@ export async function requireAdmin() {
     redirect("/");
   }
   return session;
+}
+
+export async function requireProjectMember(projectId: string) {
+  const session = await requireSession();
+  const project = await getProjectForMember(projectId, session.user.id);
+  if (!project) {
+    notFound();
+  }
+  return { session, project };
 }

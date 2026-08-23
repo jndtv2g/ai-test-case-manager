@@ -1,6 +1,6 @@
 # AI Test Case Manager
 
-A web app for managing software test cases. The current milestone is authentication: email/password login, first user as admin, and invite-only signup after that.
+A web app for managing software test cases. Signed-in users can create projects, list the ones they belong to, and open a project they are a member of. The creator is stored as OWNER.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ Or generate one with `openssl rand -base64 32` and paste it into `.env`. The def
 npx prisma migrate dev
 ```
 
-This creates the `User` and `Invite` tables.
+This creates the `User`, `Invite`, `Project`, and `ProjectMember` tables.
 
 ### 5. Start the Next.js development server
 
@@ -56,23 +56,23 @@ This creates the `User` and `Invite` tables.
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The first visit should send you to `/login`. Create the first admin account at `/register`.
+Open [http://localhost:3000](http://localhost:3000). Sign in, then create a project from the home page.
 
 ## Project layout
 
 ```
 app/(auth)/          Login and register (public)
-app/(app)/           Signed-in pages
+app/(app)/           Signed-in pages (projects, invites)
 app/api/auth/        Auth.js route handlers
 auth.ts              Auth.js config (JWT session + credentials)
 proxy.ts             Redirects guests to /login (UX only)
 lib/actions/         Server Actions
 lib/db/              Prisma client singleton
-lib/services/        Business rules (register, invites)
+lib/services/        Business rules (register, invites, projects)
 lib/validations/     Shared Zod schemas
 prisma/              Database schema and migrations
 ```
 
 ## What is not in this milestone
 
-Projects, test cases, search, AI features, CI/CD, and Vercel/Neon deployment come later.
+Test cases, adding project members in the UI, edit/delete project, search, AI features, CI/CD, and Vercel/Neon deployment come later.
