@@ -1,5 +1,6 @@
 // User / Invite: app accounts.
-// Project / ProjectMember: workspace tenancy. TestCase / TestStep come later.
+// Project / ProjectMember: workspace tenancy.
+// TestCase / TestStep: cases inside a project.
 
 generator client {
   provider = "prisma-client"
@@ -21,16 +22,31 @@ enum ProjectMemberRole {
   VIEWER
 }
 
+enum TestCasePriority {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum TestCaseStatus {
+  DRAFT
+  READY
+  DEPRECATED
+}
+
 model User {
-  id           String          @id @default(cuid())
-  email        String          @unique
-  name         String
-  passwordHash String
-  role         Role            @default(MEMBER)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
-  invites      Invite[]
-  memberships  ProjectMember[]
+  id                 String          @id @default(cuid())
+  email              String          @unique
+  name               String
+  passwordHash       String
+  role               Role            @default(MEMBER)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  invites            Invite[]
+  memberships        ProjectMember[]
+  createdTestCases   TestCase[]      @relation("TestCaseCreatedBy")
+  updatedTestCases   TestCase[]      @relation("TestCaseUpdatedBy")
 }
 
 model Invite {
@@ -47,24 +63,59 @@ model Invite {
 }
 
 model Project {
-  id          String          @id @default(cuid())
-  name        String
-  key         String          @unique
-  description String?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
-  members     ProjectMember[]
+  id              String          @id @default(cuid())
+  name            String
+  key             String          @unique
+  description     String?
+  nextCaseNumber  Int             @default(1)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  members         ProjectMember[]
+  testCases       TestCase[]
 }
 
 model ProjectMember {
-  id        String             @id @default(cuid())
-  role      ProjectMemberRole  @default(VIEWER)
-  createdAt DateTime           @default(now())
+  id        String            @id @default(cuid())
+  role      ProjectMemberRole @default(VIEWER)
+  createdAt DateTime          @default(now())
   projectId String
   userId    String
-  project   Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([projectId, userId])
   @@index([userId])
+}
+
+model TestCase {
+  id          String           @id @default(cuid())
+  caseNumber  Int
+  title       String
+  description String?
+  priority    TestCasePriority @default(MEDIUM)
+  status      TestCaseStatus   @default(DRAFT)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  projectId   String
+  createdById String
+  updatedById String
+  project     Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy   User             @relation("TestCaseCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User             @relation("TestCaseUpdatedBy", fields: [updatedById], references: [id])
+  steps       TestStep[]
+
+  @@unique([projectId, caseNumber])
+  @@index([projectId])
+}
+
+model TestStep {
+  id              String   @id @default(cuid())
+  stepNumber      Int
+  action          String
+  expectedResult  String
+  testCaseId      String
+  testCase        TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+
+  @@unique([testCaseId, stepNumber])
+  @@index([testCaseId])
 }

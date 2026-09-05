@@ -1,6 +1,6 @@
 # AI Test Case Manager
 
-A web app for managing software test cases. Signed-in users can create projects, list the ones they belong to, and open a project they are a member of. The creator is stored as OWNER.
+A web app for managing software test cases. Signed-in users can create projects they belong to, then create, edit, and delete test cases and ordered steps inside a project. Case IDs look like `ATC-12`.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ Or generate one with `openssl rand -base64 32` and paste it into `.env`. The def
 npx prisma migrate dev
 ```
 
-This creates the `User`, `Invite`, `Project`, and `ProjectMember` tables.
+This creates the `User`, `Invite`, `Project`, `ProjectMember`, `TestCase`, and `TestStep` tables.
 
 ### 5. Start the Next.js development server
 
@@ -56,7 +56,7 @@ This creates the `User`, `Invite`, `Project`, and `ProjectMember` tables.
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Sign in, then create a project from the home page.
+Open [http://localhost:3000](http://localhost:3000). Sign in, create a project, then add test cases and steps on the project page.
 
 ## Project layout
 
@@ -75,4 +75,4 @@ prisma/              Database schema and migrations
 
 ## What is not in this milestone
 
-Test cases, adding project members in the UI, edit/delete project, search, AI features, CI/CD, and Vercel/Neon deployment come later.
+Test runs, suites, search, adding project members in the UI, edit/delete project, AI features, CI/CD, and Vercel/Neon deployment come later.
