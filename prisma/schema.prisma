@@ -106,6 +106,8 @@ model TestCase {
 
   @@unique([projectId, caseNumber])
   @@index([projectId])
+  @@index([projectId, priority])
+  @@index([projectId, status])
 }
 
 model TestStep {

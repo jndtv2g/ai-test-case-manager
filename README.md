@@ -1,6 +1,6 @@
 # AI Test Case Manager
 
-A web app for managing software test cases. Signed-in users can create projects they belong to, then create, edit, and delete test cases and ordered steps inside a project. Case IDs look like `ATC-12`.
+A web app for managing software test cases. Signed-in users can create projects they belong to, then create, edit, and delete test cases and ordered steps inside a project. Case IDs look like `ATC-12`. Search and filters live in the URL (`/search?q=login&priority=HIGH`).
 
 ## Prerequisites
 
@@ -56,13 +56,13 @@ This creates the `User`, `Invite`, `Project`, `ProjectMember`, `TestCase`, and `
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Sign in, create a project, then add test cases and steps on the project page.
+Open [http://localhost:3000](http://localhost:3000). Sign in, create a project, add test cases and steps, then use Search to filter by text, project, priority, or status.
 
 ## Project layout
 
 ```
 app/(auth)/          Login and register (public)
-app/(app)/           Signed-in pages (projects, invites)
+app/(app)/           Signed-in pages (projects, search, invites)
 app/api/auth/        Auth.js route handlers
 auth.ts              Auth.js config (JWT session + credentials)
 proxy.ts             Redirects guests to /login (UX only)
@@ -75,4 +75,4 @@ prisma/              Database schema and migrations
 
 ## What is not in this milestone
 
-Test runs, suites, search, adding project members in the UI, edit/delete project, AI features, CI/CD, and Vercel/Neon deployment come later.
+Test runs, suites, adding project members in the UI, edit/delete project, AI features, CI/CD, and Vercel/Neon deployment come later.

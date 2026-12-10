@@ -1,7 +1,10 @@
-import Link from "next/link";
-import { canEditProject, displayCaseId } from "@/lib/auth/project-access";
+import { canEditProject } from "@/lib/auth/project-access";
 import { requireProjectMember } from "@/lib/auth/session";
-import { listTestCasesForProject } from "@/lib/services/test-cases";
+import { searchTestCases } from "@/lib/services/test-cases";
+import {
+  hasSearchFilters,
+  parseSearchFilters,
+} from "@/lib/validations/search";
 import {
   Card,
   CardContent,
@@ -9,20 +12,29 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CaseResultList } from "../../search/case-result-list";
+import { SearchForm } from "../../search/search-form";
 import { CreateCaseForm } from "./create-case-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProjectPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
   const { session, project } = await requireProjectMember(id);
   const role = project.members[0]?.role ?? "VIEWER";
   const canEdit = canEditProject(role);
-  const cases = await listTestCasesForProject(id, session.user.id);
+  const filters = parseSearchFilters(await searchParams);
+  const cases = await searchTestCases(session.user.id, {
+    ...filters,
+    project: id,
+  });
+  const filtered = hasSearchFilters(filters, { ignoreProject: true });
 
   return (
     <main className="space-y-8">
@@ -55,34 +67,19 @@ export default async function ProjectPage({
 
       <section className="space-y-3">
         <h2 className="text-lg font-medium">Test cases</h2>
+        <SearchForm
+          key={[filters.q, filters.priority, filters.status].join("|")}
+          action={`/projects/${id}`}
+          defaults={filters}
+        />
         {cases.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No test cases yet.
-            {canEdit ? " Create one above." : ""}
+            {filtered
+              ? "No test cases match these filters."
+              : `No test cases yet.${canEdit ? " Create one above." : ""}`}
           </p>
         ) : (
-          <ul className="divide-border divide-y rounded-xl border">
-            {cases.map((testCase) => (
-              <li key={testCase.id}>
-                <Link
-                  href={`/projects/${id}/cases/${testCase.id}`}
-                  className="hover:bg-muted/50 flex items-center justify-between gap-4 px-4 py-3"
-                >
-                  <div>
-                    <p className="font-medium">
-                      <span className="text-muted-foreground mr-2 font-mono text-sm">
-                        {displayCaseId(project.key, testCase.caseNumber)}
-                      </span>{" "}
-                      {testCase.title}
-                    </p>
-                  </div>
-                  <span className="text-muted-foreground text-xs">
-                    {testCase.priority} · {testCase.status}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <CaseResultList cases={cases} />
         )}
       </section>
     </main>

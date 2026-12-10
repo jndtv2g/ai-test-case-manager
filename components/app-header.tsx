@@ -19,6 +19,12 @@ export function AppHeader({ name, role }: AppHeaderProps) {
             <Link href="/" className="text-muted-foreground hover:text-foreground">
               Projects
             </Link>
+            <Link
+              href="/search"
+              className="text-muted-foreground hover:text-foreground"
+            >
+              Search
+            </Link>
             {role === "ADMIN" ? (
               <Link
                 href="/invites"

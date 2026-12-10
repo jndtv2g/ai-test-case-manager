@@ -1,9 +1,12 @@
 import { Prisma, type ProjectMemberRole } from "@/lib/generated/prisma/client";
 import { canEditProject } from "@/lib/auth/project-access";
 import { prisma } from "@/lib/db/prisma";
+import type { SearchFilters } from "@/lib/validations/search";
 import type { TestCaseInput, TestStepInput } from "@/lib/validations/test-case";
 
 const TEMP_STEP_NUMBER = 1_000_000;
+const DISPLAY_ID_PATTERN = /^([A-Z0-9]{2,10})-(\d+)$/i;
+const DIGITS_ONLY = /^\d+$/;
 
 export class NotFoundError extends Error {
   constructor() {
@@ -55,6 +58,71 @@ export async function listTestCasesForProject(projectId: string, userId: string)
       title: true,
       priority: true,
       status: true,
+    },
+  });
+}
+
+export async function searchTestCases(userId: string, filters: SearchFilters) {
+  const where: Prisma.TestCaseWhereInput = {
+    project: { members: { some: { userId } } },
+  };
+
+  if (filters.project) {
+    where.projectId = filters.project;
+  }
+  if (filters.priority) {
+    where.priority = filters.priority;
+  }
+  if (filters.status) {
+    where.status = filters.status;
+  }
+
+  if (filters.q) {
+    const q = filters.q;
+    const textMatches: Prisma.TestCaseWhereInput[] = [
+      { title: { contains: q, mode: "insensitive" } },
+      { description: { contains: q, mode: "insensitive" } },
+      {
+        steps: {
+          some: {
+            OR: [
+              { action: { contains: q, mode: "insensitive" } },
+              { expectedResult: { contains: q, mode: "insensitive" } },
+            ],
+          },
+        },
+      },
+    ];
+
+    const displayId = DISPLAY_ID_PATTERN.exec(q);
+    if (displayId) {
+      textMatches.push({
+        caseNumber: Number(displayId[2]),
+        project: {
+          is: {
+            key: displayId[1].toUpperCase(),
+            members: { some: { userId } },
+          },
+        },
+      });
+    } else if (DIGITS_ONLY.test(q)) {
+      textMatches.push({ caseNumber: Number(q) });
+    }
+
+    where.OR = textMatches;
+  }
+
+  return prisma.testCase.findMany({
+    where,
+    orderBy: [{ project: { key: "asc" } }, { caseNumber: "asc" }],
+    select: {
+      id: true,
+      caseNumber: true,
+      title: true,
+      priority: true,
+      status: true,
+      projectId: true,
+      project: { select: { id: true, key: true, name: true } },
     },
   });
 }
